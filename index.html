@@ -47,10 +47,10 @@ header{flex:none;color:var(--head);padding-top:env(safe-area-inset-top)}
 .seg [aria-pressed=false] svg{opacity:.6}
 #fs{flex:none;width:40px;height:40px;border-radius:20px;background:var(--pill);font:400 17px/1 var(--pop)}
 main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:600px;margin:0 auto;padding:0 8px}
-.tabs{flex:none;display:flex;align-items:flex-end;gap:3px;height:42px;padding:0 14px}
-.tabs button{flex:1 1 0;height:33px;border-radius:11px 11px 0 0;background:var(--c);color:#5a3f58;font:400 13.5px/1 var(--pop);letter-spacing:-.04em;white-space:nowrap;transition:height .22s cubic-bezier(.3,1.5,.5,1);position:relative}
+.tabs{flex:none;display:flex;align-items:flex-end;gap:4px;height:42px;padding:0 14px}
+.tabs button{flex:1 1 0;height:33px;border-radius:11px 11px 0 0;background:var(--c);color:#5a3f58;font:400 15px/1 var(--pop);letter-spacing:-.02em;white-space:nowrap;transition:height .22s cubic-bezier(.3,1.5,.5,1);position:relative}
 .tabs button::after{content:'';position:absolute;inset:-9px 0 0}
-.tabs button[aria-current=true]{height:42px;background:var(--paper);color:var(--key);font-size:15px;flex-grow:1.15;box-shadow:inset 0 5px 0 var(--c)}
+.tabs button[aria-current=true]{height:42px;background:var(--paper);color:var(--key);font-size:17px;flex-grow:1.15;box-shadow:inset 0 5px 0 var(--c)}
 .paper{flex:1;min-height:0;background:var(--paper);border-radius:24px 24px 0 0;overflow:hidden;box-shadow:0 -2px 14px rgba(70,30,60,.12);display:flex}
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pager::-webkit-scrollbar{display:none}
@@ -71,6 +71,7 @@ h2{display:inline-block;font-size:18px;line-height:1.3;margin:30px 0 12px;paddin
 mark{color:inherit;font-weight:600;background:linear-gradient(transparent 62%,var(--mark) 62%,var(--mark) 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mh{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:18px}
 .mh svg{width:50px;height:50px}
+.mh small{display:block;font:600 13.5px/1.4 var(--txt);color:var(--mute);margin-bottom:3px}
 h3{font-size:1.2em;line-height:1.42}
 .memo{position:relative;border-radius:18px;padding:30px 20px 20px;margin:12px 0 28px;color:#43304a}
 .memo::before{content:'';position:absolute;top:-11px;left:50%;width:92px;height:24px;margin-left:-46px;transform:rotate(-2deg);background:repeating-linear-gradient(90deg,var(--t) 0 7px,var(--t2) 7px 14px);opacity:.92}
@@ -114,7 +115,7 @@ button:focus-visible{outline:3px solid var(--key);outline-offset:2px}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 @keyframes z{0%,100%{opacity:.35}50%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
-@media (max-width:350px){.tabs{padding:0 10px;gap:2px}.tabs button{font-size:12px}.tabs button[aria-current=true]{font-size:13px}.date{font-size:14px}.date button{width:30px}.top{gap:5px;padding:0 8px}}
+@media (max-width:350px){.tabs{padding:0 10px;gap:2px}.tabs button{font-size:14px}.tabs button[aria-current=true]{font-size:15.5px}.date{font-size:14px}.date button{width:30px}.top{gap:5px;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -182,17 +183,18 @@ function render(){
   const e=pick(),L=slot==='am';
   if(!e){const past=date<today();msg(past?`이날은 ${L?'아침':'저녁'} 묵상이 없어요`:`${L?'아침':'저녁'} 묵상을 준비하고 있어요`,past?'아래에서 다른 날을 골라 보세요.':L?'매일 아침 6시 30분쯤 올라와요.':'매일 밤 10시 30분쯤 올라와요.',all.length?`<h2>지난 묵상</h2>${archHtml()}`:'');return}
   const d=e.data,p=d.passage||{},k=key(e);
+  const KO=['','','두','세','네','다섯'],ORD=['첫 번째','두 번째','세 번째','네 번째','다섯 번째'];
   const pages=[
     ['말씀','--pink',`<div class="hero"><div><h1>${esc(d.title)}</h1><div class="ref">${esc(p.ref)}${p.version?' · '+esc(p.version):''}</div></div>${sheep(slot)}</div><div class="verses">${(p.verses||[]).map(v=>`<p><b><i>${esc(v.n)}</i></b><span>${esc(v.text)}</span></p>`).join('')}</div><h2>말씀의 배경</h2><p>${hi(d.context)}</p>`],
-    ...(d.meditations||[]).map((m,i)=>[`묵상${i+1}`,['--peach','--butter','--mint'][i%3],`<div class="mh">${flower(i)}<h3>${esc(m.heading)}</h3></div>${(m.paragraphs||[]).map(t=>`<p>${hi(t)}</p>`).join('')}`]),
+    ...(d.meditations||[]).map((m,i,a)=>['묵상','--butter',`<div class="mh">${flower(i)}<div><small>${KO[a.length]?`오늘 말씀에서 묵상할 ${KO[a.length]} 가지 중 ${ORD[i]}`:'오늘의 묵상'}</small><h3>${esc(m.heading)}</h3></div></div>${(m.paragraphs||[]).map(t=>`<p>${hi(t)}</p>`).join('')}`]),
     ['적용','--sky',`<div class="memo q"><h4>마음을 살필 질문</h4>${esc(d.question)}</div><div class="memo a ${did(k)?'on':''}" id="todo"><h4>${L?'오늘 해볼 작은 일':'내일을 위한 작은 일'}</h4>${esc(d.application)}<button class="did" id="did" aria-pressed="${did(k)}"><i><svg viewBox="0 0 14 14"><path d="m2 7.500 3.500 3.500L12 3.500"/></svg></i><span>${did(k)?'실천했어요':'실천하고 도장 받기'}</span></button>${STAMP}</div><div class="key"><small>${L?'오늘':'오늘 밤'} 붙들 한 문장</small><q>${esc(d.keyline)}</q><button class="act" id="share">말씀과 함께 나누기</button></div>`],
     ['기도','--lav',`<div class="pr"><h1>${L?'아침':'저녁'} 기도</h1>${sheep('pray')}</div><div class="letter">${(d.prayer||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="c"><button class="act" id="cp">기도문 복사하기</button></div>`],
     ['목록','--rose',`<h1>지난 묵상</h1>${archHtml()}`]
   ];
-  $('body').innerHTML=shell(`<nav class="tabs" id="tabs">${pages.map((x,i)=>`<button data-i="${i}" style="--c:var(${x[1]})">${x[0]}</button>`).join('')}</nav>`,
-    pages.map((x,i)=>`<article class="pg">${x[2]}${i<pages.length-2?`<button class="go" data-go="${i+1}">${pages[i+1][0].replace(/(\d)/,' $1')} 읽기${ARROW}</button>`:''}</article>`).join(''));
+  $('body').innerHTML=shell(`<nav class="tabs" id="tabs">${pages.map((x,i)=>i&&pages[i-1][0]===x[0]?'':`<button data-i="${i}" style="--c:var(${x[1]})">${x[0]}</button>`).join('')}</nav>`,
+    pages.map((x,i)=>`<article class="pg">${x[2]}${i<pages.length-2?`<button class="go" data-go="${i+1}">${pages[i+1][0]==='묵상'?ORD[i]+' 묵상':pages[i+1][0]}${ARROW}</button>`:''}</article>`).join(''));
   const pg=$('pager'),n=pages.length,cur=()=>Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));
-  const mark=()=>{const i=cur();[...$('tabs').children].forEach((b,j)=>b.setAttribute('aria-current',j===i))};
+  const mark=()=>{const i=cur(),t=[...$('tabs').children],on=t.filter(b=>+b.dataset.i<=i).pop();t.forEach(b=>b.setAttribute('aria-current',b===on))};
   go=i=>{i=Math.max(0,Math.min(n-1,i));pg.scrollTo({left:i*pg.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
   go.cur=cur;
   pg.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
