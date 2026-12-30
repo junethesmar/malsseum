@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 말씀 묵상</title>
+<meta name="description" content="매일 아침과 저녁에 새로 올라오는 성경 말씀 묵상 대시보드. 오늘의 본문, 배경, 묵상 세 가지, 질문과 적용, 기도를 한 화면씩 옆으로 넘겨 읽는다. 날짜를 넘겨 지난 묵상을 다시 읽고 목록에서 찾을 수 있다. 큐티, 경건의 시간, 데일리 디보션.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14101d);--ink:light-dark(#221b2e,#efe9f6);--mute:light-dark(#4f4760,#c4bbd2);--acci:light-dark(#b8431f,#ff9d80);--band:light-dark(#3b2a5a,#241a38);--acc:#ff7a59;--soft:light-dark(#f4f0fa,#1e1829);--line:light-dark(#e4ddee,#332a44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs,18px)/1.9 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+.size{display:flex;gap:8px;justify-content:flex-end;margin:0 0 6px}
+.size button{min-width:44px;min-height:40px;border:1px solid rgba(255,255,255,.3);border-radius:20px;background:transparent;color:#fff;font:600 15px "Pretendard Variable","Noto Sans KR",sans-serif;cursor:pointer}
+html,body{height:100%}body{display:flex;flex-direction:column;height:100dvh}
+header{flex:none;background:var(--band);color:#fff;padding:10px 16px 12px}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;font:500 14px "Noto Sans KR",sans-serif}
+.top button{min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:inherit;padding:0 14px;cursor:pointer}
+.top button:disabled{opacity:.35}
+#date{text-align:center;flex:1}
+.tabs{display:flex;gap:8px;margin:10px 0 8px}
+.tabs button{flex:1;min-height:44px;border:1px solid rgba(255,255,255,.3);border-radius:22px;background:transparent;color:#fff;font:500 15px "Noto Sans KR",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1b1022}
+.sky{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.sky svg{width:48px;height:48px}
+h1{font:700 clamp(20px,5.5vw,30px)/1.3 "Pretendard Variable","Noto Sans KR",sans-serif;letter-spacing:-.02em;margin:0}
+.ref{font:500 14px "Noto Sans KR",sans-serif;opacity:.85;margin-top:6px}
+#body{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;max-width:none;margin:0;padding:0}
+.steps{flex:none;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.steps::-webkit-scrollbar,.pager::-webkit-scrollbar{display:none}
+.steps button{flex:none;min-height:40px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--ink);padding:0 14px;font:600 14px "Pretendard Variable","Noto Sans KR",sans-serif;cursor:pointer}
+.steps button[aria-current=true]{background:var(--acci);border-color:var(--acci);color:var(--bg)}
+.pager{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:22px 20px 32px}
+.in{max-width:680px;margin:0 auto}
+.nav2{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font:600 14px "Noto Sans KR",sans-serif;color:var(--mute)}
+.nav2 button{min-width:88px;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--soft);color:var(--ink);font:600 15px "Pretendard Variable","Noto Sans KR",sans-serif;cursor:pointer}
+.nav2 button:disabled{opacity:.35}
+section{margin-top:32px}section:first-child{margin-top:0}
+h2{font:700 16px/1.4 "Pretendard Variable","Noto Sans KR",sans-serif;color:var(--acci);margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font:700 1.1em/1.5 "Pretendard Variable","Noto Sans KR",sans-serif;margin:30px 0 10px}
+p{margin:0 0 1.1em}
+.verses{background:var(--soft);border-left:4px solid var(--acc);border-radius:0 12px 12px 0;padding:14px 16px}
+.verses p{margin:0 0 8px}
+.verses{font-weight:500}
+.verses sup{font:700 13px "Noto Sans KR",sans-serif;color:var(--acci);margin-right:6px}
+.box{background:var(--soft);border-radius:14px;padding:16px;margin-bottom:12px}
+.box b{display:block;font:700 15px "Noto Sans KR",sans-serif;color:var(--acci);margin-bottom:6px}
+.key{font:700 1.2em/1.6 "Pretendard Variable","Noto Sans KR",sans-serif;border-top:2px solid var(--acc);border-bottom:2px solid var(--acc);padding:16px 0;text-align:center}
+.prayer p{margin:0 0 .6em}
+.empty{padding:40px 0;color:var(--mute);font-family:"Noto Sans KR",sans-serif;font-size:15px;text-align:center}
+.arch{font:14px/1.5 "Noto Sans KR",sans-serif}
+.arch button{display:flex;width:100%;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);padding:12px 0;min-height:44px;font:inherit;cursor:pointer}
+.arch span:first-child{color:var(--mute);flex:none;width:7.5em}
+.copy{margin-top:16px;min-height:44px;border:1px solid var(--line);border-radius:22px;background:none;color:var(--ink);padding:0 18px;font:500 14px "Noto Sans KR",sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><button id="prev" aria-label="이전">‹ 이전</button><div id="date">불러오는 중…</div><button id="next" aria-label="다음">다음 ›</button></div>
+  <div class="tabs"><button id="tAm" aria-pressed="true">아침 묵상</button><button id="tPm" aria-pressed="false">저녁 묵상</button></div>
+  <div class="size"><button id="fsDown" aria-label="글자 작게">가−</button><button id="fsUp" aria-label="글자 크게">가+</button></div>
+  <div class="sky"><svg id="art" viewBox="0 0 96 96" aria-hidden="true"></svg><div><h1 id="title">오늘의 말씀</h1><div class="ref" id="ref"></div></div></div>
+</div></header>
+<main class="wrap" id="body"><div class="empty">말씀을 불러오고 있어요.</div></main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const wd=s=>{const [y,m,d]=s.split('-').map(Number);return '일월화수목금토'[new Date(y,m-1,d).getDay()]};
+const fmt=s=>{const [y,m,d]=s.split('-');return `${+m}월 ${+d}일 (${wd(s)})`};
+let all=[],date=today(),slot=new Date().getHours()>=18?'pm':'am';
+const sun='<circle cx="48" cy="58" r="22" fill="#ff7a59"/><rect x="0" y="62" width="96" height="34" fill="#3b2a5a"/><g stroke="#ffb199" stroke-width="3" stroke-linecap="round"><line x1="48" y1="20" x2="48" y2="28"/><line x1="18" y1="34" x2="24" y2="40"/><line x1="78" y1="34" x2="72" y2="40"/><line x1="8" y1="58" x2="16" y2="58"/><line x1="80" y1="58" x2="88" y2="58"/></g><line x1="4" y1="62" x2="92" y2="62" stroke="#fff" stroke-width="2"/>';
+const moon='<circle cx="50" cy="46" r="24" fill="#f6e7c8"/><circle cx="62" cy="38" r="22" fill="#3b2a5a"/><g fill="#fff"><circle cx="20" cy="20" r="2"/><circle cx="80" cy="74" r="1.6"/><circle cx="16" cy="70" r="1.4"/><circle cx="84" cy="16" r="1.8"/></g>';
+function pick(){return all.find(x=>x.data.date===date&&x.data.slot===slot)}
+function render(){
+  $('tAm').setAttribute('aria-pressed',slot==='am');$('tPm').setAttribute('aria-pressed',slot==='pm');
+  $('art').innerHTML=slot==='am'?sun:moon;
+  $('date').textContent=fmt(date);
+  const dates=[...new Set(all.map(x=>x.data.date))].sort();
+  const i=dates.indexOf(date);
+  $('prev').disabled=!dates.some(d=>d<date);$('next').disabled=!dates.some(d=>d>date);
+  const e=pick();
+  if(!e){$('title').textContent=slot==='am'?'아침 묵상':'저녁 묵상';$('ref').textContent='';
+    $('body').innerHTML=`<div class="pg"><div class="in"><div class="empty">${slot==='am'?'아침 묵상은 매일 오전 6시에':'저녁 묵상은 매일 밤 10시에'} 올라와요.</div>${all.length?`<section><h2>지난 묵상</h2>${archHtml()}</section>`:''}</div></div>`;return}
+  const d=e.data,p=d.passage||{};
+  $('title').textContent=d.title||'';
+  $('ref').textContent=`${p.ref||''}${p.version?' · '+p.version:''}`;
+  const L=slot==='am';
+  const pages=[
+    ['말씀',`<section><h2>오늘의 말씀 — ${esc(p.ref)} (${esc(p.version)})</h2><div class="verses">${(p.verses||[]).map(v=>`<p><sup>${esc(v.n)}</sup>${esc(v.text)}</p>`).join('')}</div></section><section><h2>본문의 배경과 맥락</h2><p>${esc(d.context)}</p></section>`],
+    ...(d.meditations||[]).map((m,k)=>[`묵상 ${k+1}`,`<section><h2>묵상 ${k+1}</h2><h3 style="margin-top:0">${esc(m.heading)}</h3>${(m.paragraphs||[]).map(t=>`<p>${esc(t)}</p>`).join('')}</section>`]),
+    ['적용',`<section><div class="box"><b>마음을 살필 질문</b>${esc(d.question)}</div><div class="box"><b>${L?'오늘 실천할 작은 적용':'내일을 위한 작은 적용'}</b>${esc(d.application)}</div></section><section><h2>${L?'오늘 붙들 한 문장':'오늘 밤 붙들 한 문장'}</h2><div class="key">${esc(d.keyline)}</div></section>`],
+    ['기도',`<section class="prayer"><h2>${L?'아침 기도':'저녁 기도'}</h2>${(d.prayer||[]).map(t=>`<p>${esc(t)}</p>`).join('')}<button class="copy" id="cp">기도문 복사</button></section>`],
+    ['지난 묵상',`<section><h2>지난 묵상</h2>${archHtml()}</section>`]
+  ];
+  $('body').innerHTML=`<nav class="steps" id="steps">${pages.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('')}</nav><div class="pager" id="pager">${pages.map(x=>`<article class="pg"><div class="in">${x[1]}</div></article>`).join('')}</div><div class="nav2"><button id="pgPrev">‹ 이전</button><span id="pgNo"></span><button id="pgNext">다음 ›</button></div>`;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText((d.prayer||[]).join('\n'));$('cp').textContent='복사했어요'}catch(e){$('cp').textContent='복사하지 못했어요'}};
+  const pg=$('pager'),n=pages.length;
+  const cur=()=>Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));
+  const mark=()=>{const i=cur();$('pgNo').textContent=`${i+1} / ${n}`;$('pgPrev').disabled=i<=0;$('pgNext').disabled=i>=n-1;[...$('steps').children].forEach((b,k)=>{b.setAttribute('aria-current',k===i);if(k===i)b.scrollIntoView({block:'nearest',inline:'nearest'})})};
+  go=i=>{i=Math.max(0,Math.min(n-1,i));pg.scrollTo({left:i*pg.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+  let tm;pg.onscroll=()=>{clearTimeout(tm);tm=setTimeout(mark,60)};
+  $('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+  $('pgPrev').onclick=()=>go(cur()-1);$('pgNext').onclick=()=>go(cur()+1);
+  mark();
+}
+let go=null;
+function archHtml(){return `<div class="arch">${all.slice().sort((a,b)=>(b.data.date+b.data.slot).localeCompare(a.data.date+a.data.slot)).slice(0,30).map(x=>`<button data-d="${esc(x.data.date)}" data-s="${esc(x.data.slot)}"><span>${esc(fmt(x.data.date))} ${x.data.slot==='am'?'아침':'저녁'}</span><span>${esc(x.data.title)} · ${esc(x.data.passage?.ref)}</span></button>`).join('')}</div>`}
+function step(dir){const ds=[...new Set(all.map(x=>x.data.date))].sort();const c=dir<0?ds.filter(d=>d<date).pop():ds.find(d=>d>date);if(c){date=c;render();scrollTo(0,0)}}
+let fs=18;try{fs=+localStorage.getItem('devo-fs')||18}catch(e){}
+const setFs=n=>{fs=Math.min(24,Math.max(15,n));document.documentElement.style.setProperty('--fs',fs+'px');try{localStorage.setItem('devo-fs',fs)}catch(e){}};setFs(fs);
+$('fsDown').onclick=()=>setFs(fs-1);$('fsUp').onclick=()=>setFs(fs+1);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('tAm').onclick=()=>{slot='am';render()};$('tPm').onclick=()=>{slot='pm';render()};
+$('body').addEventListener('click',e=>{const b=e.target.closest('.arch button');if(b){date=b.dataset.d;slot=b.dataset.s;render()}});
+addEventListener('keydown',e=>{if(!go)return;const pg=$('pager');if(!pg)return;const i=Math.round(pg.scrollLeft/Math.max(1,pg.clientWidth));if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)});
+render();
+const t=setTimeout(()=>{if(!all.length)$('body').innerHTML='<div class="empty">아직 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'},10000);
+(async()=>{try{
+  const r=await fetch('data/devotions.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+  all=(await r.json()).filter(x=>x.data&&x.data.date);clearTimeout(t);
+  if(!pick()){const mine=all.filter(x=>x.data.date===date);if(mine.length===1)slot=mine[0].data.slot;else if(!mine.length&&all.length){const l=all.slice().sort((a,b)=>(b.data.date+b.data.slot).localeCompare(a.data.date+a.data.slot))[0];date=l.data.date;slot=l.data.slot}}
+  render()}catch(e){clearTimeout(t);$('body').innerHTML='<div class="empty">묵상을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</div>'}
+})();
+}
+</script>
+</body>
+</html>
